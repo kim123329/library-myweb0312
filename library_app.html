@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도서관 안내 데스크</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Nanum+Gothic:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#241f16;
+    --paper:#f2e9d3;
+    --paper-dim:#e8dcb9;
+    --card:#fbf5e4;
+    --wood:#5b3f2c;
+    --wood-dark:#3e2a1c;
+    --wood-light:#7a5a3e;
+    --green:#233d30;
+    --green-light:#365443;
+    --gold:#c69a44;
+    --gold-bright:#e0b45c;
+    --stamp:#a3402c;
+    --shadow: 0 14px 34px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Noto Sans KR', sans-serif;
+    background:
+      radial-gradient(ellipse at top, #3a2f22 0%, #1c1712 70%);
+    color:var(--ink);
+    min-height:100vh;
+    padding:26px;
+  }
+  .app{
+    max-width:1180px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns: 250px 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "sidebar main"
+      "sidebar footer";
+    gap:18px;
+    background: var(--wood-dark);
+    padding:18px;
+    border-radius:14px;
+    box-shadow: var(--shadow);
+    border:1px solid #2a1c12;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    grid-area:sidebar;
+    background: linear-gradient(180deg, var(--wood) 0%, var(--wood-dark) 100%);
+    border-radius:10px;
+    padding:20px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    border:1px solid #2a1c12;
+  }
+  .trophy-block{
+    text-align:center;
+    padding:14px 8px 18px;
+    border-bottom:2px dashed rgba(230,210,170,.35);
+  }
+  .trophy-icon{ font-size:34px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+  .sidebar-title{
+    font-family:'Nanum Myeongjo', serif;
+    color:var(--gold-bright);
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:1px;
+    margin-top:6px;
+  }
+  .sidebar-sub{
+    color:#d8c7a3;
+    font-size:11px;
+    letter-spacing:2px;
+    margin-top:2px;
+  }
+  .nav-list{ display:flex; flex-direction:column; gap:10px; }
+  .nav-item{
+    background: var(--card);
+    border:1px solid var(--paper-dim);
+    border-left:5px solid var(--gold);
+    border-radius:4px;
+    padding:12px 12px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    position:relative;
+  }
+  .nav-item:hover{
+    transform: translateX(4px);
+    background: #fffaef;
+    box-shadow: 0 4px 10px rgba(0,0,0,.25);
+  }
+  .nav-item .ic{ font-size:19px; }
+  .nav-item .tx{ display:flex; flex-direction:column; }
+  .nav-item .tx b{ font-size:13.5px; color:var(--ink); font-family:'Nanum Gothic',sans-serif; }
+  .nav-item .tx span{ font-size:10.5px; color:#7a6c50; margin-top:1px; }
+
+  /* ---------- Main / Center display ---------- */
+  .main{
+    grid-area:main;
+    background: radial-gradient(circle at 50% 28%, #ffe8b0 0%, rgba(255,232,176,0) 55%),
+                linear-gradient(180deg, var(--green) 0%, #16281f 100%);
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:34px 20px 26px;
+    position:relative;
+    overflow:hidden;
+    border:1px solid #10190f;
+    min-height:420px;
+  }
+  .main::before{
+    content:"도서관 · LIBRARY";
+    position:absolute;
+    top:14px; left:18px;
+    font-size:10.5px;
+    letter-spacing:3px;
+    color:rgba(230,210,170,.55);
+    font-family:'Nanum Gothic',sans-serif;
+  }
+  .book-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    z-index:2;
+  }
+  .book-cover{
+    width:190px;
+    height:270px;
+    border-radius:3px 8px 8px 3px;
+    box-shadow: -6px 10px 24px rgba(0,0,0,.55), inset -3px 0 0 rgba(0,0,0,.25);
+    background: linear-gradient(160deg, #1c3a63 0%, #0e2038 100%);
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform: perspective(600px) rotateY(-6deg);
+  }
+  .book-cover svg{ width:100%; height:100%; }
+  .book-spine{
+    position:absolute; left:0; top:0; bottom:0; width:10px;
+    background: linear-gradient(180deg,#0a1a30,#122a48);
+    border-radius:3px 0 0 3px;
+  }
+  .best-badge{
+    position:absolute;
+    top:-12px; right:-14px;
+    background: var(--stamp);
+    color:#fff2df;
+    font-size:10.5px;
+    font-weight:700;
+    padding:6px 9px;
+    border-radius:50%;
+    width:46px; height:46px;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    line-height:1.15;
+    box-shadow: var(--shadow);
+    border:2px solid #fff2df33;
+    transform: rotate(12deg);
+  }
+  .book-title{
+    font-family:'Nanum Myeongjo', serif;
+    color:#fff8e8;
+    font-size:22px;
+    font-weight:800;
+    margin-top:18px;
+  }
+  .book-author{
+    color:#c9b98f;
+    font-size:12.5px;
+    margin-top:4px;
+    letter-spacing:.5px;
+  }
+  .placard{
+    margin-top:16px;
+    background: var(--gold);
+    color:#241a0c;
+    font-family:'Nanum Myeongjo', serif;
+    font-weight:800;
+    font-size:14px;
+    padding:8px 22px;
+    border-radius:3px;
+    letter-spacing:3px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.4);
+  }
+
+  /* ---------- Footer bar ---------- */
+  .footer{
+    grid-area:footer;
+    display:grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap:14px;
+  }
+  .footer-btn{
+    background: var(--card);
+    border:1px solid var(--paper-dim);
+    border-radius:8px;
+    padding:16px 16px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .footer-btn:hover{ transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0,0,0,.3); }
+  .footer-btn .ic{ font-size:24px; }
+  .footer-btn b{ font-size:14px; display:block; }
+  .footer-btn span{ font-size:11px; color:#7a6c50; }
+
+  .qr-card{
+    background: var(--card);
+    border:1px solid var(--paper-dim);
+    border-radius:8px;
+    padding:10px 12px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .qr-card img{ width:64px; height:64px; border-radius:3px; border:1px solid #d9c99a; }
+  .qr-card .qtx{ display:flex; flex-direction:column; }
+  .qr-card .qtx b{ font-size:11px; letter-spacing:1px; }
+  .qr-card .qtx span{ font-size:9.5px; color:#7a6c50; max-width:110px; }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    display:none;
+    position:fixed; inset:0;
+    background: rgba(15,10,5,.6);
+    z-index:50;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .overlay.open{ display:flex; }
+  .modal{
+    background: var(--paper);
+    width:100%; max-width:560px;
+    max-height:82vh;
+    overflow-y:auto;
+    border-radius:10px;
+    box-shadow: var(--shadow);
+    border:1px solid var(--paper-dim);
+  }
+  .modal-head{
+    background: var(--green);
+    color:#fff8e8;
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-radius:10px 10px 0 0;
+    position:sticky; top:0;
+  }
+  .modal-head h3{
+    margin:0; font-family:'Nanum Myeongjo',serif; font-size:17px; letter-spacing:.5px;
+  }
+  .modal-head button{
+    background:none; border:none; color:#fff8e8; font-size:20px; cursor:pointer; line-height:1;
+  }
+  .modal-body{ padding:18px 20px 22px; }
+  .modal-body p.desc{ font-size:12.5px; color:#5c5138; margin:0 0 14px; }
+
+  .row-card{
+    background: var(--card);
+    border:1px solid var(--paper-dim);
+    border-radius:7px;
+    padding:11px 13px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:9px;
+  }
+  .row-card .info b{ display:block; font-size:13.5px; }
+  .row-card .info span{ font-size:11px; color:#7a6c50; }
+  .tag{
+    font-size:10.5px;
+    padding:4px 9px;
+    border-radius:20px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .tag.ok{ background:#dcecdf; color:#1f6b3a; }
+  .tag.no{ background:#f5dcd6; color:#a3402c; }
+  .btn-mini{
+    border:none;
+    background: var(--wood);
+    color:#fff2df;
+    font-size:11px;
+    padding:7px 11px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn-mini:hover{ background: var(--wood-light); }
+
+  table.rec{
+    width:100%; border-collapse:collapse; font-size:12px; margin-top:4px;
+  }
+  table.rec th, table.rec td{
+    text-align:left; padding:8px 9px; border-bottom:1px solid var(--paper-dim);
+  }
+  table.rec th{ color:#5c5138; font-size:11px; }
+
+  .map-box{
+    background:var(--card);
+    border:1px solid var(--paper-dim);
+    border-radius:8px;
+    padding:12px;
+  }
+
+  .stars{ color:var(--gold); font-size:12px; letter-spacing:1px; }
+
+  @media (max-width:720px){
+    .app{ grid-template-columns:1fr; grid-template-areas:"main" "sidebar" "footer"; }
+    .footer{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="trophy-block">
+      <div class="trophy-icon">🏆</div>
+      <div class="sidebar-title">이달의 베스트</div>
+      <div class="sidebar-sub">MONTHLY BEST</div>
+    </div>
+
+    <div class="nav-list">
+      <div class="nav-item" onclick="openModal('modal-info')">
+        <div class="ic">📖</div>
+        <div class="tx"><b>책에 대한 정보</b><span>도서 정보 · 서가 위치</span></div>
+      </div>
+      <div class="nav-item" onclick="openModal('modal-loan')">
+        <div class="ic">🔄</div>
+        <div class="tx"><b>대출 반납</b><span>대출 가능 여부 확인</span></div>
+      </div>
+      <div class="nav-item" onclick="openModal('modal-history-read')">
+        <div class="ic">📊</div>
+        <div class="tx"><b>독서기록 데이터</b><span>지금까지 읽은 책</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="book-wrap">
+      <div class="book-cover">
+        <div class="best-badge">이달의<br>베스트</div>
+        <svg viewBox="0 0 190 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="skyglow" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#2c5480"/>
+              <stop offset="100%" stop-color="#0e2038"/>
+            </radialGradient>
+          </defs>
+          <rect width="190" height="270" fill="url(#skyglow)"/>
+          <circle cx="40" cy="35" r="1.4" fill="#fff6da" opacity=".8"/>
+          <circle cx="150" cy="55" r="1.6" fill="#fff6da" opacity=".7"/>
+          <circle cx="165" cy="120" r="1.2" fill="#fff6da" opacity=".6"/>
+          <circle cx="30" cy="90" r="1.1" fill="#fff6da" opacity=".7"/>
+          <circle cx="100" cy="30" r="1.3" fill="#fff6da" opacity=".6"/>
+          <circle cx="60" cy="180" r="34" fill="#3c6b4a" opacity=".9"/>
+          <ellipse cx="60" cy="146" rx="34" ry="7" fill="#2c5138" opacity=".7"/>
+          <g>
+            <line x1="60" y1="118" x2="60" y2="150" stroke="#f3e7c9" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="60" cy="110" r="9" fill="#f3e7c9"/>
+            <path d="M50 122 C40 116 34 128 42 134 C48 138 55 132 55 132" fill="#e2b23c"/>
+            <path d="M70 122 C80 116 86 128 78 134 C72 138 65 132 65 132" fill="#e2b23c"/>
+          </g>
+          <text x="95" y="230" text-anchor="middle" font-family="Georgia, serif" font-size="21" fill="#fdeecb" font-weight="700">어린왕자</text>
+          <text x="95" y="248" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" fill="#c9b98f" letter-spacing="2">THE LITTLE PRINCE</text>
+        </svg>
+      </div>
+      <div class="book-title">어린왕자</div>
+      <div class="book-author">앙투안 드 생텍쥐페리 지음</div>
+      <div class="placard">이달의 베스트</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-btn" onclick="openModal('modal-loanhistory')">
+      <div class="ic">🧾</div>
+      <div><b>대출 반납기록</b><span>나의 대출 · 반납 이력</span></div>
+    </div>
+    <div class="footer-btn" onclick="openModal('modal-map')">
+      <div class="ic">🗺️</div>
+      <div><b>도서관 지도</b><span>층별 서가 안내</span></div>
+    </div>
+    <div class="qr-card">
+      <div id="qr-target"></div>
+      <div class="qtx"><b>도서관 카드</b><span>QR 스캔으로 안내 정보 확인</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MODAL: 책에 대한 정보 ===== -->
+<div class="overlay" id="modal-info">
+  <div class="modal">
+    <div class="modal-head"><h3>📖 책에 대한 정보</h3><button onclick="closeModal('modal-info')">✕</button></div>
+    <div class="modal-body">
+      <p class="desc">도서의 저자, 분류, 서가 위치를 확인할 수 있어요.</p>
+      <div id="info-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: 대출 반납 ===== -->
+<div class="overlay" id="modal-loan">
+  <div class="modal">
+    <div class="modal-head"><h3>🔄 대출 반납</h3><button onclick="closeModal('modal-loan')">✕</button></div>
+    <div class="modal-body">
+      <p class="desc">대출 가능한 도서와 대출 중인 도서를 확인하고, 대출·반납 처리를 할 수 있어요.</p>
+      <div id="loan-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: 독서기록 데이터 ===== -->
+<div class="overlay" id="modal-history-read">
+  <div class="modal">
+    <div class="modal-head"><h3>📊 독서기록 데이터</h3><button onclick="closeModal('modal-history-read')">✕</button></div>
+    <div class="modal-body">
+      <p class="desc">지금까지 완독한 책과 나의 평점 기록이에요.</p>
+      <div id="read-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: 대출 반납기록 ===== -->
+<div class="overlay" id="modal-loanhistory">
+  <div class="modal">
+    <div class="modal-head"><h3>🧾 대출 반납기록</h3><button onclick="closeModal('modal-loanhistory')">✕</button></div>
+    <div class="modal-body">
+      <p class="desc">나의 대출 · 반납 이력이에요.</p>
+      <table class="rec">
+        <thead><tr><th>도서명</th><th>대출일</th><th>반납일</th><th>상태</th></tr></thead>
+        <tbody id="history-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: 도서관 지도 ===== -->
+<div class="overlay" id="modal-map">
+  <div class="modal">
+    <div class="modal-head"><h3>🗺️ 도서관 지도</h3><button onclick="closeModal('modal-map')">✕</button></div>
+    <div class="modal-body">
+      <p class="desc">층별 서가 배치를 확인해보세요.</p>
+      <div class="map-box">
+        <svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+          <rect x="0" y="0" width="480" height="320" fill="#fbf5e4"/>
+          <!-- 1F -->
+          <rect x="20" y="20" width="130" height="90" rx="4" fill="#e6dcbc" stroke="#c8b787"/>
+          <text x="85" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#3e2a1c">1층</text>
+          <text x="85" y="58" text-anchor="middle" font-size="9.5" fill="#5c5138">안내데스크</text>
+          <text x="85" y="74" text-anchor="middle" font-size="9.5" fill="#5c5138">대출/반납기</text>
+          <text x="85" y="90" text-anchor="middle" font-size="9.5" fill="#5c5138">신간 코너</text>
+
+          <!-- 2F -->
+          <rect x="170" y="20" width="140" height="90" rx="4" fill="#dcecdf" stroke="#b7d6bb"/>
+          <text x="240" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1f6b3a">2층 · 문학</text>
+          <text x="240" y="58" text-anchor="middle" font-size="9.5" fill="#3a5a41">A구역 (소설/에세이)</text>
+          <text x="240" y="74" text-anchor="middle" font-size="9.5" fill="#3a5a41">열람실</text>
+          <text x="240" y="90" text-anchor="middle" font-size="9.5" fill="#3a5a41">어린왕자 · A-15</text>
+
+          <!-- 3F -->
+          <rect x="330" y="20" width="130" height="90" rx="4" fill="#f5e2d0" stroke="#e0bd97"/>
+          <text x="395" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#a3402c">3층 · 인문·과학</text>
+          <text x="395" y="58" text-anchor="middle" font-size="9.5" fill="#7a4a30">B구역 (인문)</text>
+          <text x="395" y="74" text-anchor="middle" font-size="9.5" fill="#7a4a30">C구역 (과학)</text>
+          <text x="395" y="90" text-anchor="middle" font-size="9.5" fill="#7a4a30">스터디룸</text>
+
+          <!-- current location marker -->
+          <circle cx="240" cy="80" r="6" fill="#a3402c"/>
+          <circle cx="240" cy="80" r="10" fill="none" stroke="#a3402c" stroke-width="1.4" opacity=".6"/>
+
+          <!-- stairs connector -->
+          <rect x="150" y="55" width="20" height="20" fill="#c8b787"/>
+          <text x="160" y="68" text-anchor="middle" font-size="7" fill="#3e2a1c">계단</text>
+          <rect x="310" y="55" width="20" height="20" fill="#c8b787"/>
+          <text x="320" y="68" text-anchor="middle" font-size="7" fill="#3e2a1c">계단</text>
+
+          <!-- legend -->
+          <rect x="20" y="140" width="440" height="90" rx="4" fill="none" stroke="#c8b787" stroke-dasharray="3 3"/>
+          <text x="35" y="160" font-size="10" fill="#5c5138" font-weight="700">이용 안내</text>
+          <text x="35" y="178" font-size="9.5" fill="#5c5138">· 1층: 대출 · 반납, 신간도서</text>
+          <text x="35" y="194" font-size="9.5" fill="#5c5138">· 2층: 문학 서가 (소설·에세이·시) — 어린왕자는 A구역 15번</text>
+          <text x="35" y="210" font-size="9.5" fill="#5c5138">· 3층: 인문·과학 서가, 스터디룸 (예약제)</text>
+          <text x="35" y="226" font-size="9.5" fill="#a3402c">● 표시는 현재 대출 반납기 위치입니다</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- 데이터 ----------
+  const books = [
+    {title:"어린왕자", author:"앙투안 드 생텍쥐페리", genre:"문학", loc:"2층 A구역-15", available:true},
+    {title:"데미안", author:"헤르만 헤세", genre:"문학", loc:"2층 A구역-22", available:false},
+    {title:"사피엔스", author:"유발 하라리", genre:"인문", loc:"3층 B구역-05", available:true},
+    {title:"코스모스", author:"칼 세이건", genre:"과학", loc:"3층 C구역-11", available:true},
+    {title:"파친코", author:"이민진", genre:"문학", loc:"2층 A구역-30", available:false},
+    {title:"총, 균, 쇠", author:"재레드 다이아몬드", genre:"인문", loc:"3층 B구역-18", available:true},
+    {title:"정의란 무엇인가", author:"마이클 샌델", genre:"인문", loc:"3층 B구역-24", available:true},
+    {title:"침묵의 봄", author:"레이첼 카슨", genre:"과학", loc:"3층 C구역-07", available:false},
+  ];
+
+  const readHistory = [
+    {title:"어린왕자", date:"2026.03.02", stars:5},
+    {title:"미드나잇 라이브러리", date:"2026.04.10", stars:4},
+    {title:"아몬드", date:"2026.05.22", stars:5},
+    {title:"1984", date:"2026.06.14", stars:4},
+    {title:"프랑켄슈타인", date:"2026.06.30", stars:3},
+  ];
+
+  const loanHistory = [
+    {title:"어린왕자", out:"2026.07.01", back:"2026.07.15", status:"반납완료"},
+    {title:"사피엔스", out:"2026.07.20", back:"-", status:"대출중"},
+    {title:"코스모스", out:"2026.06.05", back:"2026.06.19", status:"반납완료"},
+    {title:"정의란 무엇인가", out:"2026.05.11", back:"2026.05.25", status:"반납완료"},
+  ];
+
+  // ---------- 렌더 ----------
+  function renderInfo(){
+    const el = document.getElementById('info-list');
+    el.innerHTML = books.map(b => `
+      <div class="row-card">
+        <div class="info">
+          <b>${b.title}</b>
+          <span>${b.author} · ${b.genre} · ${b.loc}</span>
+        </div>
+        <span class="tag ${b.available ? 'ok':'no'}">${b.available ? '대출가능':'대출중'}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderLoan(){
+    const el = document.getElementById('loan-list');
+    el.innerHTML = books.map((b,i) => `
+      <div class="row-card">
+        <div class="info">
+          <b>${b.title}</b>
+          <span>${b.loc}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="tag ${b.available ? 'ok':'no'}">${b.available ? '대출가능':'대출중'}</span>
+          <button class="btn-mini" onclick="toggleLoan(${i})">${b.available ? '대출하기':'반납하기'}</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleLoan(i){
+    books[i].available = !books[i].available;
+    renderLoan();
+    renderInfo();
+  }
+
+  function renderRead(){
+    const el = document.getElementById('read-list');
+    el.innerHTML = readHistory.map(r => `
+      <div class="row-card">
+        <div class="info">
+          <b>${r.title}</b>
+          <span>완독일 ${r.date}</span>
+        </div>
+        <span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderHistoryTable(){
+    const el = document.getElementById('history-table');
+    el.innerHTML = loanHistory.map(h => `
+      <tr>
+        <td>${h.title}</td>
+        <td>${h.out}</td>
+        <td>${h.back}</td>
+        <td>${h.status}</td>
+      </tr>
+    `).join('');
+  }
+
+  renderInfo();
+  renderLoan();
+  renderRead();
+  renderHistoryTable();
+
+  // ---------- 모달 제어 ----------
+  function openModal(id){
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id){
+    document.getElementById(id).classList.remove('open');
+  }
+  document.querySelectorAll('.overlay').forEach(ov=>{
+    ov.addEventListener('click', (e)=>{ if(e.target === ov) ov.classList.remove('open'); });
+  });
+
+  // ---------- QR 코드 ----------
+  try{
+    const qrText = "도서관 안내카드 | 이달의 베스트: 어린왕자(생텍쥐페리) | 위치: 2층 A구역-15 | 대출·반납 및 도서관 지도는 앱에서 확인하세요";
+    const qr = qrcode(4, 'M');
+    qr.addData(qrText);
+    qr.make();
+    document.getElementById('qr-target').innerHTML = qr.createImgTag(3, 2);
+  }catch(e){
+    document.getElementById('qr-target').innerHTML = '<div style="font-size:9px;color:#a3402c;">QR 생성 실패</div>';
+  }
+</script>
+
+</body>
+</html>
